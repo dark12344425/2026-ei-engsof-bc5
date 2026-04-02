@@ -10,6 +10,8 @@ public interface IUserRepository
     Task<bool> AnyAsync();
 }
 
+
+
 public interface IRecordRepository
 {
     Task<Record?> GetByIdAsync(int id);

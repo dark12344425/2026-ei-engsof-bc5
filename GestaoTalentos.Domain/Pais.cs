@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace GestaoTalentos.Domain
 {
-    internal class Pais
+    public class Pais
     {
+        
+        public int Id  { get; set; }
+        public  string name { get; set; }
     }
 }

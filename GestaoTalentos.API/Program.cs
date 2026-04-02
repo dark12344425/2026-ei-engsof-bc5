@@ -17,6 +17,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRecordRepository, RecordRepository>();
+builder.Services.AddScoped<IPaisRepository, PaisRepository>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "MudaIstoParaSegredoMuitoForte#2026";
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "GestaoTalentosApi";
@@ -225,5 +226,35 @@ app.MapDelete("/records/{id}", async (int id, ClaimsPrincipal user, IRecordRepos
     await repo.DeleteAsync(id);
     return Results.NoContent();
 }).RequireAuthorization("UserPolicy");
+
+// A partir daqui é so para teste
+
+
+app.MapGet("/teste-paises/{id}", async (int id, IPaisRepository repo) =>
+{
+    var pais = await repo.GetByIdAsync(id);
+
+    if (pais == null)
+        return Results.NotFound();
+
+    return Results.Ok(pais);
+});
+
+app.MapPost("/teste-paises", async (Pais pais, IPaisRepository repo) =>
+{
+    await repo.AddAsync(pais);
+    return Results.Created($"/paises/{pais.Id}", pais);
+});
+
+
+
+app.MapGet("/teste-paises/any", async (IPaisRepository repo) =>
+{
+    var existe = await repo.AnyAsync();
+    return Results.Ok(existe);
+});
+
+
+
 
 app.Run();
