@@ -6,7 +6,7 @@ namespace GestaoTalentos.Infrastructure
     {
         Task<Pais?> GetByIdAsync(int id);
         Task<List<Pais>> GetAllAsync();
-        Task AddAsync(Pais pais);
+        Task<bool> AddAsync(Pais pais);
         Task UpdateAsync(Pais pais);
         Task<bool> AnyAsync();
     }

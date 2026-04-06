@@ -18,13 +18,20 @@ namespace GestaoTalentos.Infrastructure
 
             public async Task<List<Pais>> GetAllAsync() => await _context.Pais.AsNoTracking().ToListAsync();
 
-            public async Task AddAsync(Pais pais)
-            {
-                await _context.Pais.AddAsync(pais);
-                await _context.SaveChangesAsync();
-            }
+            public async Task<bool> AddAsync(Pais pais)
+                {
+                    var existe = await _context.Pais.AnyAsync(p => p.name == pais.name);
 
-            public async Task UpdateAsync(Pais pais)
+                    if (existe)
+                        return false;
+
+                    await _context.Pais.AddAsync(pais);
+                    await _context.SaveChangesAsync();
+
+                    return true;
+                }
+
+        public async Task UpdateAsync(Pais pais)
             {
                 _context.Pais.Update(pais);
                 await _context.SaveChangesAsync();

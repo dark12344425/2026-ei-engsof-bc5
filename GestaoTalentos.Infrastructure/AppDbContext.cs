@@ -13,9 +13,15 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Pais>().HasKey(p => p.Id);
     }
 
-  
+
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<Pais> Pais { get; set; } = null!;
+
+    public DbSet<Area> Areas { get; set; } = null!;
+
+    public DbSet<Role> Roles { get; set; } = null!;
+
+    public DbSet<Experiencia> Experiencias { get; set; } = null!;
 
    
 }

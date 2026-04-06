@@ -2,6 +2,7 @@ using GestaoTalentos.API;
 using GestaoTalentos.Domain;
 using GestaoTalentos.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
@@ -18,6 +19,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRecordRepository, RecordRepository>();
 builder.Services.AddScoped<IPaisRepository, PaisRepository>();
+builder.Services.AddScoped<IAreaRepository, AreaRepository>();
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IExperienciaRepository, ExperienciaRepository>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "MudaIstoParaSegredoMuitoForte#2026";
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "GestaoTalentosApi";
@@ -227,10 +231,8 @@ app.MapDelete("/records/{id}", async (int id, ClaimsPrincipal user, IRecordRepos
     return Results.NoContent();
 }).RequireAuthorization("UserPolicy");
 
-// A partir daqui é so para teste
 
-
-app.MapGet("/teste-paises/{id}", async (int id, IPaisRepository repo) =>
+app.MapGet("/teste-paises/{id}", async (int id, [FromServices] IPaisRepository repo) =>
 {
     var pais = await repo.GetByIdAsync(id);
 
@@ -240,21 +242,130 @@ app.MapGet("/teste-paises/{id}", async (int id, IPaisRepository repo) =>
     return Results.Ok(pais);
 });
 
-app.MapPost("/teste-paises", async (Pais pais, IPaisRepository repo) =>
-{
-    await repo.AddAsync(pais);
-    return Results.Created($"/paises/{pais.Id}", pais);
+app.MapPost("/teste-paises", async (Pais pais, [FromServices] IPaisRepository repo) =>
+{   
+
+    bool add = await repo.AddAsync(pais);
+
+    if (add)
+        return Results.Created($"/paises/{pais.Id}", pais);
+
+    return Results.BadRequest("Pais já existe");
+   
+
 });
 
 
 
-app.MapGet("/teste-paises/any", async (IPaisRepository repo) =>
+app.MapGet("/teste-paises/any", async ([FromServices] IPaisRepository repo) =>
 {
     var existe = await repo.AnyAsync();
     return Results.Ok(existe);
 });
 
+//Testar a partir daqui
 
+app.MapGet("/areas/{id}", async (int id, [FromServices] IAreaRepository repo) =>
+{
+    var area = await repo.GetByIdAsync(id);
+
+    if (area == null)
+        return Results.NotFound();
+
+    return Results.Ok(area);
+});
+
+app.MapPost("/areas", async ([FromBody] Area area, [FromServices] IAreaRepository repo) =>
+{
+    bool add = await repo.AddAsync(area);
+
+    if (add)
+        return Results.Created($"/areas/{area.Id}", area);
+
+    return Results.BadRequest("Área já existe");
+});
+
+
+app.MapDelete("/areas/{id}", async (int id, [FromServices] IAreaRepository repo) =>
+{
+    bool removido = await repo.RemoveAsync(id);
+
+    if (!removido)
+        return Results.NotFound();
+
+    return Results.NoContent();
+});
+
+
+app.MapGet("/areas", async ([FromServices] IAreaRepository repo) =>
+{
+    var todas = await repo.GetAllAsync();
+    return Results.Ok(todas);
+});
+
+app.MapGet("/roles", async ([FromServices] IRoleRepository repo) =>
+{
+    var roles = await repo.GetAllAsync();
+    return Results.Ok(roles);
+});
+
+app.MapGet("/roles/{id}", async (int id, [FromServices] IRoleRepository repo) =>
+{
+    var role = await repo.GetByIdAsync(id);
+
+    if (role == null)
+        return Results.NotFound("Role não encontrado");
+
+    return Results.Ok(role);
+});
+
+app.MapPost("/roles", async (Role role, [FromServices] IRoleRepository repo) =>
+{
+    await repo.AddAsync(role);
+    return Results.Ok("Role criado com sucesso");
+});
+
+app.MapDelete("/roles/{id}", async (int id, [FromServices] IRoleRepository repo) =>
+{
+    await repo.DeleteAsync(id);
+    return Results.Ok("Role apagado com sucesso");
+});
+
+app.MapGet("/experiencias", async ([FromServices] IExperienciaRepository repo) =>
+{
+    var experiencias = await repo.GetAllAsync();
+    return Results.Ok(experiencias);
+});
+
+app.MapGet("/experiencias/{id}", async (int id, [FromServices] IExperienciaRepository repo) =>
+{
+    var experiencia = await repo.GetByIdAsync(id);
+
+    if (experiencia == null)
+        return Results.NotFound("Experiência não encontrada");
+
+    return Results.Ok(experiencia);
+});
+
+app.MapPost("/experiencias", async (Experiencia experiencia, [FromServices] IExperienciaRepository repo) =>
+{
+    var added = await repo.AddAsync(experiencia);
+
+    if (!added)
+        return Results.BadRequest("Não foi possível adicionar a experiência");
+
+    return Results.Ok("Experiência criada com sucesso");
+});
+
+app.MapPut("/experiencias/{id}", async (int id, Experiencia experiencia, [FromServices] IExperienciaRepository repo) =>
+{
+    if (id != experiencia.Id)
+        return Results.BadRequest("Id inválido");
+
+    await repo.UpdateAsync(experiencia);
+
+    return Results.Ok("Experiência atualizada com sucesso");
+});
 
 
 app.Run();
